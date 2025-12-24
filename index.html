@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎄 CADEAU MYSTÉRIEUX DE NOËL 🎄</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial Black', sans-serif;
+            background: linear-gradient(135deg, #ff0000 0%, #00cc00 25%, #ffff00 50%, #ff0000 75%, #00cc00 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 8s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Neige qui tombe */
+        .snowflake {
+            position: fixed;
+            top: -10px;
+            color: white;
+            font-size: 1.5em;
+            font-family: Arial, sans-serif;
+            text-shadow: 0 0 5px #00ccff;
+            z-index: 1;
+            user-select: none;
+            pointer-events: none;
+            animation: snowfall linear infinite;
+        }
+
+        @keyframes snowfall {
+            to {
+                transform: translateY(100vh) rotateZ(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Sapin clignotant */
+        .tree {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 4em;
+            animation: twinkle 0.5s infinite;
+            z-index: 0;
+        }
+
+        .tree-right {
+            left: auto;
+            right: 20px;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 1; text-shadow: 0 0 10px gold; }
+            50% { opacity: 0.3; text-shadow: 0 0 20px red; }
+        }
+
+        /* Conteneur principal */
+        .container {
+            text-align: center;
+            z-index: 10;
+            position: relative;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #ffff00;
+            font-size: 3em;
+            text-shadow: 3px 3px 0 #ff0000, 6px 6px 0 #00cc00, 9px 9px 0 #0066ff;
+            margin-bottom: 20px;
+            animation: bounce 0.6s infinite;
+            letter-spacing: 3px;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .subtitle {
+            color: #ffff00;
+            font-size: 1.5em;
+            text-shadow: 2px 2px 0 #ff0000;
+            margin-bottom: 30px;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Canvas pour le grattage */
+        .scratch-container {
+            position: relative;
+            width: 300px;
+            height: 400px;
+            margin: 30px auto;
+            border: 8px solid #ffff00;
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(255, 255, 0, 0.8), 
+                        inset 0 0 20px rgba(255, 0, 0, 0.5);
+            background: linear-gradient(135deg, #ff6b6b, #ff0000);
+            overflow: hidden;
+        }
+
+        .scratch-content {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #00ff00, #00cc00);
+            border-radius: 12px;
+            z-index: 5;
+        }
+
+        .gift-icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+            animation: rotate 2s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotateZ(0deg); }
+            100% { transform: rotateZ(360deg); }
+        }
+
+        .gift-text {
+            color: #ff0000;
+            font-size: 2em;
+            font-weight: bold;
+            text-shadow: 2px 2px 0 #ffff00;
+            margin-bottom: 20px;
+        }
+
+        .link-button {
+            background: linear-gradient(135deg, #ffff00, #ff6b00);
+            color: #ff0000;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border: 4px solid #ff0000;
+            border-radius: 15px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            animation: buttonPulse 0.8s infinite;
+        }
+
+        @keyframes buttonPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .link-button:hover {
+            transform: scale(1.15) !important;
+            box-shadow: 0 10px 25px rgba(255, 0, 0, 0.5);
+        }
+
+        /* Canvas de grattage */
+        #scratchCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="white" stroke-width="2"/><circle cx="16" cy="16" r="8" fill="white" opacity="0.5"/></svg>') 16 16, auto;
+            z-index: 10;
+            border-radius: 12px;
+        }
+
+        .instruction {
+            color: #ffff00;
+            font-size: 1.2em;
+            text-shadow: 2px 2px 0 #ff0000;
+            margin-bottom: 20px;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50%, 100% { opacity: 1; }
+            25%, 75% { opacity: 0.3; }
+        }
+
+        /* Étoiles scintillantes */
+        .star {
+            position: fixed;
+            color: #ffff00;
+            font-size: 2em;
+            z-index: 0;
+            animation: starTwinkle 1.5s infinite;
+            pointer-events: none;
+        }
+
+        @keyframes starTwinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* Boules de Noël */
+        .ornament {
+            position: fixed;
+            font-size: 2.5em;
+            z-index: 0;
+            animation: swing 3s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes swing {
+            0%, 100% { transform: rotateZ(-5deg); }
+            50% { transform: rotateZ(5deg); }
+        }
+
+        .success-message {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #ffff00, #ff6b00);
+            color: #ff0000;
+            padding: 40px;
+            border-radius: 20px;
+            font-size: 2em;
+            font-weight: bold;
+            z-index: 100;
+            text-shadow: 3px 3px 0 #00cc00;
+            box-shadow: 0 0 50px rgba(255, 255, 0, 0.8);
+            animation: popIn 0.5s ease-out;
+        }
+
+        @keyframes popIn {
+            0% { transform: translate(-50%, -50%) scale(0); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+
+        /* Confettis */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            pointer-events: none;
+            z-index: 99;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2em;
+            }
+            .scratch-container {
+                width: 280px;
+                height: 380px;
+            }
+            .gift-icon {
+                font-size: 4em;
+            }
+            .gift-text {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sapins clignotants -->
+    <div class="tree">🎄</div>
+    <div class="tree tree-right">🎄</div>
+
+    <!-- Conteneur principal -->
+    <div class="container">
+        <h1>🎅 CADEAU MYSTÉRIEUX 🎅</h1>
+        <p class="subtitle">JOYEUX NOËL GUILLAUME! 🎁</p>
+        <p class="instruction">👉 GRATTE LE TICKET POUR DÉCOUVRIR TON CADEAU! 👈</p>
+
+        <!-- Ticket à gratter -->
+        <div class="scratch-container">
+            <div class="scratch-content">
+                <div class="gift-icon">🎁</div>
+                <div class="gift-text">TON CADEAU!</div>
+                <a href="https://www.humblebundle.com/downloads?key=AX6PndPwaWUqHnmX" class="link-button" target="_blank">
+                    🎉 CLIQUE ICI! 🎉
+                </a>
+            </div>
+            <canvas id="scratchCanvas"></canvas>
+        </div>
+
+        <p style="color: #ffff00; text-shadow: 2px 2px 0 #ff0000; margin-top: 30px; font-size: 1.2em;">
+            ✨ Gratte bien partout! ✨
+        </p>
+    </div>
+
+    <!-- Message de succès -->
+    <div class="success-message" id="successMessage">
+        🎉 BRAVO! C'EST DÉBLOQUÉ! 🎉
+    </div>
+
+    <script>
+        // Créer de la neige
+        function createSnowflake() {
+            const snowflake = document.createElement('div');
+            snowflake.textContent = '❄';
+            snowflake.classList.add('snowflake');
+            snowflake.style.left = Math.random() * 100 + '%';
+            snowflake.style.animationDuration = (Math.random() * 3 + 5) + 's';
+            snowflake.style.fontSize = (Math.random() * 1 + 0.5) + 'em';
+            document.body.appendChild(snowflake);
+
+            setTimeout(() => snowflake.remove(), 8000);
+        }
+
+        setInterval(createSnowflake, 300);
+
+        // Créer des étoiles
+        function createStar() {
+            const star = document.createElement('div');
+            star.textContent = '⭐';
+            star.classList.add('star');
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.animationDuration = (Math.random() * 1 + 1) + 's';
+            document.body.appendChild(star);
+        }
+
+        for (let i = 0; i < 15; i++) {
+            createStar();
+        }
+
+        // Créer des boules de Noël
+        function createOrnament() {
+            const ornaments = ['🔴', '🟢', '🔵', '🟡'];
+            const ornament = document.createElement('div');
+            ornament.textContent = ornaments[Math.floor(Math.random() * ornaments.length)];
+            ornament.classList.add('ornament');
+            ornament.style.left = Math.random() * 100 + '%';
+            ornament.style.top = Math.random() * 100 + '%';
+            ornament.style.animationDuration = (Math.random() * 2 + 2) + 's';
+            document.body.appendChild(ornament);
+        }
+
+        for (let i = 0; i < 10; i++) {
+            createOrnament();
+        }
+
+        // Système de grattage
+        const canvas = document.getElementById('scratchCanvas');
+        const ctx = canvas.getContext('2d');
+        const container = document.querySelector('.scratch-container');
+
+        canvas.width = container.offsetWidth;
+        canvas.height = container.offsetHeight;
+
+        // Créer la couche de grattage
+        ctx.fillStyle = '#c0c0c0';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Ajouter du texte sur la couche de grattage
+        ctx.fillStyle = '#888';
+        ctx.font = 'bold 24px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('GRATTE MOI!', canvas.width / 2, canvas.height / 2 - 40);
+        ctx.font = '16px Arial';
+        ctx.fillText('👇👇👇', canvas.width / 2, canvas.height / 2 + 20);
+
+        // Ajouter un motif
+        ctx.strokeStyle = '#999';
+        ctx.lineWidth = 2;
+        for (let i = 0; i < canvas.width; i += 20) {
+            for (let j = 0; j < canvas.height; j += 20) {
+                ctx.strokeRect(i, j, 20, 20);
+            }
+        }
+
+        let isDrawing = false;
+        let scratchedArea = 0;
+
+        function scratch(x, y) {
+            const rect = canvas.getBoundingClientRect();
+            const canvasX = x - rect.left;
+            const canvasY = y - rect.top;
+
+            ctx.clearRect(canvasX - 30, canvasY - 30, 60, 60);
+            ctx.beginPath();
+            ctx.arc(canvasX, canvasY, 30, 0, Math.PI * 2);
+            ctx.clearRect(canvasX - 30, canvasY - 30, 60, 60);
+
+            scratchedArea += 900;
+
+            if (scratchedArea > canvas.width * canvas.height * 0.4) {
+                revealGift();
+            }
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+            isDrawing = true;
+            scratch(e.clientX, e.clientY);
+            playSound();
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (isDrawing) {
+                scratch(e.clientX, e.clientY);
+            }
+        });
+
+        canvas.addEventListener('mouseup', () => {
+            isDrawing = false;
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+            isDrawing = false;
+        });
+
+        // Support tactile
+        canvas.addEventListener('touchstart', (e) => {
+            isDrawing = true;
+            const touch = e.touches[0];
+            scratch(touch.clientX, touch.clientY);
+            playSound();
+        });
+
+        canvas.addEventListener('touchmove', (e) => {
+            if (isDrawing) {
+                const touch = e.touches[0];
+                scratch(touch.clientX, touch.clientY);
+            }
+        });
+
+        canvas.addEventListener('touchend', () => {
+            isDrawing = false;
+        });
+
+        function revealGift() {
+            canvas.style.display = 'none';
+            document.getElementById('successMessage').style.display = 'block';
+            playWinSound();
+            createConfetti();
+        }
+
+        function playSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.frequency.value = 800 + Math.random() * 400;
+            oscillator.type = 'sine';
+
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.1);
+        }
+
+        function playWinSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const notes = [523.25, 659.25, 783.99, 1046.50]; // Do, Mi, Sol, Do
+
+            notes.forEach((freq, index) => {
+                setTimeout(() => {
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+
+                    oscillator.frequency.value = freq;
+                    oscillator.type = 'sine';
+
+                    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.3);
+                }, index * 150);
+            });
+        }
+
+        function createConfetti() {
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.top = '-10px';
+                confetti.style.background = ['#ffff00', '#ff0000', '#00cc00', '#0066ff'][Math.floor(Math.random() * 4)];
+                confetti.style.animation = `fall ${Math.random() * 2 + 2}s linear`;
+                document.body.appendChild(confetti);
+
+                setTimeout(() => confetti.remove(), 3000);
+            }
+        }
+
+        // Animation de chute des confettis
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fall {
+                to {
+                    transform: translateY(100vh) rotateZ(720deg);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
